@@ -18,7 +18,7 @@ function fixture(t: TestContext) {
 
 // Encode raw headers so even invalid paths reach the extraction validator unchanged.
 function archive(path: string, members: (HeaderData & { data?: string })[]) {
-  const blocks: Buffer[] = [];
+  const blocks: Uint8Array[] = [];
   for (const { data = 'test sprite', ...member } of members) {
     const bytes = Buffer.from(member.type && member.type !== 'File' ? '' : data);
     const header = new Header({ mode: 0o644, type: 'File', size: bytes.length, ...member });
