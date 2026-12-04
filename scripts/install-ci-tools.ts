@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import * as tar from 'tar';
 import { digest, ROOT } from './lib/artifacts.ts';
 
@@ -19,20 +18,22 @@ const destination = join(ROOT, '.local/tools'); mkdirSync(destination, { recursi
 for (const [name, tool] of Object.entries(tools)) {
   const response = await fetch(tool.url, { signal: AbortSignal.timeout(60_000) });
   assert(response.ok, `Unable to download ${name}: ${response.status}`);
-  const data = Buffer.from(await response.arrayBuffer());
+  const data = await response.bytes();
   assert.equal(digest(data), tool.sha256, `${name} archive checksum mismatch`);
-  const staging = mkdtempSync(join(tmpdir(), 'website-tools-'));
-  try {
-    const archive = join(staging, 'tool.tar.gz'); writeFileSync(archive, data);
-    let count = 0;
-    tar.list({ file: archive, sync: true, strict: true, onReadEntry(entry) {
+  let binary: Uint8Array | undefined;
+  tar.listSync({
+    input: data,
+    strict: true,
+    onEntry(entry) {
       if (entry.path !== name) return;
-      assert.equal(entry.type, 'File'); assert.equal(++count, 1, `Duplicate ${name} entry`);
-      const chunks: Buffer[] = [];
-      entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-      entry.on('end', () => { writeFileSync(join(destination, name), Buffer.concat(chunks)); chmodSync(join(destination, name), 0o755); });
-    }});
-    assert.equal(count, 1, `Missing ${name} binary`);
-  } finally { rmSync(staging, { recursive: true, force: true }); }
+      assert.equal(entry.type, 'File');
+      assert.equal(binary, undefined, `Duplicate ${name} entry`);
+      binary = entry.bytes();
+    },
+  });
+  assert(binary, `Missing ${name} binary`);
+  const path = join(destination, name);
+  writeFileSync(path, binary);
+  chmodSync(path, 0o755);
   console.log(`Installed verified ${name}`);
 }
