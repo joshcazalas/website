@@ -1,12 +1,10 @@
-import { checkRepositoryTab, enterFactory as ready, launchOutpostBrowser, testBase as base, watchPageErrors } from './browser-helpers.ts';
+import { enterFactory as ready, launchOutpostBrowser, testBase as base, watchPageErrors } from './browser-helpers.ts';
 import type { Page } from '@playwright/test';
 import assert from 'node:assert/strict';
 
 const browser = await launchOutpostBrowser();
 const errors: string[] = [];
 const state = (page: Page) => page.evaluate(() => window.__factory.outpost);
-const repoUrl = 'https://github.com/joshcazalas/aws-foundation';
-const mapRepo = `.world-link[href="${repoUrl}"]`;
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } }); watchPageErrors(page, errors);
   await page.goto(base); await ready(page);
@@ -16,26 +14,8 @@ try {
   assert(await page.locator('#foundation-panel').isVisible());
   assert.equal((await state(page)).phase, 'ready');
   assert.equal((await state(page)).built, 0);
-  assert.equal(await page.locator('#foundation-panel .source-link').getAttribute('href'), 'https://github.com/joshcazalas/aws-foundation');
+  assert.equal(await page.locator('a[href^="https://github.com/joshcazalas/aws-foundation"]').count(), 0);
   await page.screenshot({ path: '.local/screenshots/outpost-ready.png' });
-  const repo = page.locator(mapRepo);
-  assert(await repo.isVisible(), 'Pixel repository link is visible in the desktop outpost');
-  assert.equal(await repo.getAttribute('target'), '_blank');
-  const initialLink = await repo.boundingBox();
-  await page.mouse.move(600, 700);await page.mouse.down();await page.mouse.move(660, 735, { steps: 8 });await page.mouse.up();
-  await page.waitForTimeout(400);
-  const pannedLink = await repo.boundingBox();
-  assert(initialLink && pannedLink, 'Repository link remains visible after panning');
-  assert(pannedLink.x > initialLink.x + 40, 'Repository link follows camera panning');
-  await page.mouse.move(450, 300);await page.mouse.wheel(0, -120);await page.waitForTimeout(900);
-  const zoomedLink = await repo.boundingBox();
-  assert(zoomedLink, 'Repository link remains visible after zooming');
-  assert(zoomedLink.width > pannedLink.width * 1.1, 'Repository hit area scales with map zoom');
-  await repo.hover();await page.screenshot({ path: '.local/screenshots/outpost-repo-link.png' });
-  await checkRepositoryTab(page, repoUrl, 'aws-foundation', () => repo.click());
-  await page.locator('#foundation-panel [data-go="aws-foundation"]').click();await page.waitForTimeout(900);
-  await repo.focus();await checkRepositoryTab(page, repoUrl, 'aws-foundation', () => page.keyboard.press('Enter'));
-
   await page.locator('#deploy-foundation').click();
   await page.waitForFunction(() => window.__factory.outpost.phase === 'blueprint');
   assert.equal((await state(page)).built, 0);
@@ -104,26 +84,19 @@ try {
   await mobile.waitForTimeout(300);
   assert.deepEqual(await state(mobile), still, 'Reduced motion builds instantly and stays still');
   assert(await mobile.evaluate(() => document.documentElement.scrollWidth === innerWidth));
-  for (const selector of ['#deploy-foundation', '#foundation-panel .source-link', '#foundation-panel .project-details summary', '.slot[data-go="home"]']) {
+  for (const selector of ['#deploy-foundation', '#foundation-panel .project-details summary', '.slot[data-go="home"]']) {
     const bounds = await mobile.locator(selector).boundingBox();
     assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390 && bounds.y >= 0 && bounds.y + bounds.height <= 844, `${selector} must fit on mobile`);
   }
   await mobile.screenshot({ path: '.local/screenshots/outpost-mobile-online.png' });
-  // The mobile camera frames the construction site; pan west to its nameplate link.
-  for (let i = 0; i < 2; i++) {
-    await mobile.mouse.move(70, 180);await mobile.mouse.down();await mobile.mouse.move(320, 240, { steps: 8 });await mobile.mouse.up();
-  }
-  await mobile.waitForTimeout(300);
-  assert(await mobile.locator(mapRepo).isVisible());
-  await checkRepositoryTab(mobile, repoUrl, 'aws-foundation', () => mobile.locator(mapRepo).tap());
   await mobile.locator('#foundation-panel [data-go="aws-foundation"]').tap();
   await mobile.locator('#foundation-panel .project-details summary').tap();
   assert(await mobile.locator('#foundation-panel .project-details').evaluate(e => e instanceof HTMLDetailsElement && e.open));
-  await mobile.locator('#foundation-panel .source-link').scrollIntoViewIfNeeded();
+  await mobile.locator('#foundation-panel .scene-note').scrollIntoViewIfNeeded();
   await mobile.screenshot({ path: '.local/screenshots/outpost-mobile-details.png' });
   await mobile.locator('.slot[data-go="home"]').tap();
   await mobile.waitForFunction(() => window.__factory.destination === 'home');
   assert(!(await mobile.locator('#foundation-panel').isVisible()));
   assert.deepEqual(errors, [], 'No rendering, asset loading, or browser errors');
-  console.log('Passed: deep link, mobile layout, pixel GitHub link with pan/zoom and keyboard/touch activation, readable details, reduced motion, immediate completion, and return home.');
+  console.log('Passed: deep link, mobile layout, readable details, reduced motion, immediate completion, and return home.');
 } finally { await browser.close(); }

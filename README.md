@@ -32,7 +32,7 @@ For another installation:
 npm run assets:import -- "/path/to/Factorio"
 ```
 
-It imports 87 sprite definitions, three fonts, the in-world Factorio logo, and nine programmable-speaker instrument samples into `public/factorio/`. The importer uses Sharp to crop the required animation frames and train orientations into three shared texture atlases. That directory, the local screenshots, and build output are gitignored. Game artwork and instrument samples belong to Wube Software. The release workflow publishes complete builds of `main`, SBOMs, and signed attestations to [GitHub Releases](https://github.com/joshcazalas/website/releases). The optional home-server deployment is documented in [caz.nix](https://github.com/joshcazalas/caz.nix/blob/main/docs/website.md).
+It imports 87 sprite definitions, three fonts, the in-world Factorio logo, and nine programmable-speaker instrument samples into `public/factorio/`. The importer uses Sharp to crop the required animation frames and train orientations into three shared texture atlases. That directory, the local screenshots, and build output are gitignored. Game artwork and instrument samples belong to Wube Software. The release workflow publishes complete builds of `main`, SBOMs, and signed attestations to [GitHub Releases](https://github.com/joshcazalas/website/releases). See [server deployment](docs/ci-and-releases.md#server-deployment) for how the site uses published releases.
 
 After pulling changes to the sprite catalog or importer, rerun `npm run assets:import` before starting the site.
 
@@ -72,7 +72,7 @@ A running reference foundation sits beside an empty site. **Deploy foundation** 
 
 The panel briefly explains the blueprint/bot analogy for infrastructure as code and CI/CD. The construction sequence makes no AWS calls. On smaller screens the camera frames the new construction site, with the running reference to its west. Pan and zoom remain available, and **Frame build site** restores the project view.
 
-The concrete nameplate includes a tile interpretation of the AWS wordmark and smile, plus a clickable pixel-lettered repository URL. The map link follows the camera, supports keyboard activation, and opens GitHub in a new tab. The AWS logo belongs to Amazon Web Services.
+The concrete nameplate includes a tile interpretation of the AWS wordmark and smile. The AWS logo belongs to Amazon Web Services.
 
 ## Auxide outpost
 
@@ -92,7 +92,7 @@ Open **http://localhost:5173/#caz-nix** or choose Quickbar → caz.nix. South of
 
 **Show outcome** skips to the same final state. Global Pause freezes the transaction; starting a release while paused or with reduced motion completes it instantly. The panel briefly explains how the belts connect Nix configuration to homelab services, with deployments and failed health checks demonstrating updates and configuration rollback.
 
-The nameplate includes a clickable pixel-lettered repository URL that opens GitHub in a new tab. It and the central system carry tile adaptations of the [NixOS contributors' logomark](https://nixos.org/branding/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The adaptation samples its geometry onto square tiles and uses two brighter blues instead of gradients.
+The nameplate and the central system carry tile adaptations of the [NixOS contributors' logomark](https://nixos.org/branding/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The adaptation samples its geometry onto square tiles and uses two brighter blues instead of gradients.
 
 ## What the POC does
 

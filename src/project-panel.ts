@@ -26,7 +26,6 @@ export const projectMarkup = `
         <p class="scene-note">This is a visual demonstration; it doesn't deploy AWS resources.</p>
       </div>
     </details>
-    <a class="source-link" href="https://github.com/joshcazalas/aws-foundation" target="_blank" rel="noopener noreferrer">See the project on GitHub <span aria-hidden="true">↗</span></a>
   </aside>
 `;
 
