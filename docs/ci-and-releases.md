@@ -164,9 +164,7 @@ If publication succeeded but verification failed, verify the existing release wi
 
 ## Server deployment
 
-The server integration lives in the [caz.nix website module](https://github.com/joshcazalas/caz.nix/blob/main/modules/nixos/website.nix).
-Its [operations guide](https://github.com/joshcazalas/caz.nix/blob/main/docs/website.md)
-covers private LAN previews, verified public releases, retention, and rollback.
+The home server pulls and verifies published releases. Its Nix configuration handles retention and rollback.
 GitHub Actions receives no credential capable of reaching the server.
 
 Release manifest schema 2 records an asset prefix of

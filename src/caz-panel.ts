@@ -22,7 +22,6 @@ export const cazMarkup = `
         <p class="scene-note">This demo doesn't connect to my server. The snowflake is a tile adaptation of the <a href="https://nixos.org/branding/" target="_blank" rel="noopener noreferrer">NixOS contributors' logo</a>, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
       </div>
     </details>
-    <a class="source-link" href="https://github.com/joshcazalas/caz.nix" target="_blank" rel="noopener noreferrer">See the project on GitHub <span aria-hidden="true">↗</span></a>
   </aside>
 `;
 

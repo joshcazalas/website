@@ -1,4 +1,4 @@
-import { checkRepositoryTab, enterFactory as ready, launchOutpostBrowser, testBase as base, watchPageErrors } from './browser-helpers.ts';
+import { enterFactory as ready, launchOutpostBrowser, testBase as base, watchPageErrors } from './browser-helpers.ts';
 import type { Page } from '@playwright/test';
 import assert from 'node:assert/strict';
 
@@ -6,8 +6,6 @@ const browser = await launchOutpostBrowser();
 const errors: string[] = [];
 const state=(page: Page) =>page.evaluate(()=>window.__factory.caz);
 const phase=(page: Page,value: string)=>page.waitForFunction(value=>window.__factory.caz.phase===value,value,{timeout:35000});
-const repoUrl='https://github.com/joshcazalas/caz.nix';
-const mapRepo=`.world-link[href="${repoUrl}"]`;
 try {
   const page=await browser.newPage({viewport:{width:1600,height:1000}});watchPageErrors(page, errors);
   await page.goto(base);await ready(page);
@@ -18,16 +16,9 @@ try {
   assert(!(await page.locator('#auxide-panel').isVisible()));
   assert(!(await page.locator('#foundation-panel').isVisible()));
   assert.equal((await state(page)).phase,'ready');
-  assert.equal(await page.locator('#caz-panel .source-link').getAttribute('href'),'https://github.com/joshcazalas/caz.nix');
+  assert.equal(await page.locator('a[href^="https://github.com/joshcazalas/caz.nix"]').count(), 0);
   await page.waitForTimeout(1200);
   await page.screenshot({path:'.local/screenshots/caz-desktop.png'});
-  const repo=page.locator(mapRepo);
-  assert(await repo.isVisible(),'The pixel repository URL is a visible link');
-  assert.equal(await repo.getAttribute('target'),'_blank');
-  await repo.hover();await page.screenshot({path:'.local/screenshots/caz-repo-link.png'});
-  await checkRepositoryTab(page, repoUrl, 'caz-nix', ()=>repo.click());
-  await repo.focus();await checkRepositoryTab(page, repoUrl, 'caz-nix', ()=>page.keyboard.press('Enter'));
-
   await page.locator('#caz-deploy').click();await phase(page,'verify');
   assert(await page.locator('#caz-deploy').isDisabled());
   assert(await page.locator('#caz-failure').isDisabled());
@@ -85,13 +76,11 @@ try {
   assert(await mobile.evaluate(()=>window.__factory.paused));
   assert.match(await mobile.locator('#caz-deploy').innerText(),/instantly/);
   assert(await mobile.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
-  for(const selector of ['#caz-deploy','#caz-failure','#caz-panel .source-link','#caz-panel .project-details summary']) {
+  for(const selector of ['#caz-deploy','#caz-failure','#caz-panel .project-details summary']) {
     const b=await mobile.locator(selector).boundingBox();
     assert(b&&b.x>=0&&b.x+b.width<=390&&b.y>=0&&b.y+b.height<=844,`${selector} must fit mobile`);
   }
   await mobile.screenshot({path:'.local/screenshots/caz-mobile.png'});
-  assert(await mobile.locator(mapRepo).isVisible());
-  await checkRepositoryTab(mobile, repoUrl, 'caz-nix', ()=>mobile.locator(mapRepo).tap());
   await mobile.locator('#caz-failure').check();await mobile.locator('#caz-deploy').tap();await phase(mobile,'recovered');
   const still=await state(mobile);await mobile.waitForTimeout(350);assert.deepEqual(await state(mobile),still);
   assert.equal(still.active,1);assert(still.quarantined);
@@ -99,10 +88,10 @@ try {
   assert.equal((await state(mobile)).active,3);
   await mobile.locator('#caz-panel .project-details summary').tap();
   assert(await mobile.locator('#caz-panel .project-details').evaluate(e => e instanceof HTMLDetailsElement && e.open));
-  await mobile.locator('#caz-panel .source-link').scrollIntoViewIfNeeded();
+  await mobile.locator('#caz-panel .scene-note').scrollIntoViewIfNeeded();
   await mobile.screenshot({path:'.local/screenshots/caz-mobile-details.png'});
   await mobile.locator('.slot[data-go="home"]').tap();
   assert(!(await mobile.locator('#caz-panel').isVisible()));
   assert.deepEqual(errors,[],'No rendering, asset, or runtime errors');
-  console.log('Passed: direct link, pixel GitHub link with click/keyboard/touch activation, mobile controls and details, reduced motion, instant recovery and success, and return home.');
+  console.log('Passed: direct link, mobile controls and details, reduced motion, instant recovery and success, and return home.');
 } finally {await browser.close();}
