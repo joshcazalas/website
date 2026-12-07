@@ -101,11 +101,12 @@ ruleset bypass is what permits CI overrides while blocking direct pushes.
 
 ## Release builds
 
-Merge the PRs you want to ship, then open **Actions → Release → Run workflow**,
-select `main`, and click **Run workflow**. The release includes all changes
-through the commit that was at the tip of `main` when you started the run.
+The Release workflow runs on Sundays at 10:17 UTC. Merge PRs throughout the
+week and the next run publishes them together. When `main` is already released,
+the run skips the build. To ship sooner, open **Actions → Release → Run workflow**,
+select `main`, and click **Run workflow**.
 
-Pull requests and manual releases from `main` use the same validation workflow.
+Pull requests and releases from `main` use the same validation workflow.
 Each run builds once, runs source and browser checks, and packages the tested
 artifact. Publication requires the merged commit's validation to succeed,
 including after an admin bypass. The signing job downloads that run's package.
