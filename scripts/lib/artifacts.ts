@@ -63,30 +63,28 @@ export function archiveFiles(directory: string, names: string[], output: string)
       chmodSync(target, 0o644);
     }
     mkdirSync(dirname(output), { recursive: true });
-    tar.create({ cwd: staging, file: output, sync: true, gzip: true, portable: true, mtime: new Date(0), noPax: true }, [...names].sort());
+    tar.createSync({ cwd: staging, file: output, gzip: true, portable: true, mtime: new Date(0), noPax: true }, [...names].sort());
   } finally { rmSync(staging, { recursive: true, force: true }); }
 }
 
 /** Read entries ourselves so archive paths, links, and modes never control extraction. */
 export function unpackVerified(archive: string, expected: Inventory, destination: string): void {
-  const seen = new Set<string>();
   const completed = new Set<string>();
-  tar.list({ file: archive, sync: true, strict: true, onReadEntry(entry) {
-    const name = entry.path;
-    assert(entry.type === 'File' && safePath(name) && Object.hasOwn(expected, name) && !seen.has(name), `Unexpected archive member: ${name}`);
-    assert.equal(entry.size, expected[name].size, `Incorrect file size: ${name}`);
-    seen.add(name);
-    const chunks: Buffer[] = [];
-    entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-    entry.on('end', () => {
-      const data = Buffer.concat(chunks);
+  tar.listSync({
+    file: archive,
+    strict: true,
+    onEntry(entry) {
+      const name = entry.path;
+      assert(entry.type === 'File' && safePath(name) && Object.hasOwn(expected, name) && !completed.has(name), `Unexpected archive member: ${name}`);
+      assert.equal(entry.size, expected[name].size, `Incorrect file size: ${name}`);
+      const data = entry.bytes();
       assert.deepEqual({ sha256: digest(data), size: data.length }, expected[name], `Incorrect file checksum: ${name}`);
       const target = join(destination, name);
       mkdirSync(dirname(target), { recursive: true });
       // Callers supply a freshly-created staging directory.
       writeFileSync(target, data, { flag: 'wx', mode: 0o644 });
       completed.add(name);
-    });
-  }});
+    },
+  });
   assert.deepEqual([...completed].sort(), Object.keys(expected).sort(), 'Missing archive members');
 }
