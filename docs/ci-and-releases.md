@@ -101,12 +101,11 @@ ruleset bypass is what permits CI overrides while blocking direct pushes.
 
 ## Release builds
 
-Each push to `main` triggers a release. While one release runs, GitHub keeps a
-single pending run. A new arrival replaces the pending run and the active release
-finishes. The next build includes all changes present at its commit, including
-changes from merges whose pending runs were canceled.
+Merge the PRs you want to ship, then open **Actions → Release → Run workflow**,
+select `main`, and click **Run workflow**. The release includes all changes
+through the commit that was at the tip of `main` when you started the run.
 
-Pull requests and pushes to protected `main` use the same validation workflow.
+Pull requests and manual releases from `main` use the same validation workflow.
 Each run builds once, runs source and browser checks, and packages the tested
 artifact. Publication requires the merged commit's validation to succeed,
 including after an admin bypass. The signing job downloads that run's package.
